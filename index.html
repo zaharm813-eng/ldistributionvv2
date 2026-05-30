@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Line Distribution Maker Ultimate Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@400;700&family=Orbitron:wght@400;700&family=Oswald:wght@400;700&family=Poppins:wght@400;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style id="dynamic-font-style">
+        :root { --main-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    </style>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--main-font);
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1e1e30 0%, #0b0b11 50%, #030305 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(15, 15, 25, 0.65);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 30px;
+            padding: 30px 24px;
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h2 {
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            display: block;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input[type="number"], input[type="text"], select {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #e91e63;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        select option {
+            background: #111116;
+            color: #fff;
+        }
+
+        .row-inputs {
+            display: grid;
+            grid-template-columns: 1fr 60px;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .btn-file {
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(255,255,255,0.6);
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 13px;
+            text-align: center;
+            cursor: pointer;
+            display: block;
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+        }
+
+        .file-input-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 100%;
+            height: 46px;
+            border-radius: 12px;
+            cursor: pointer;
+            background: none;
+        }
+
+        input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 14px;
+            border: none;
+            background: #ffffff;
+            color: #000;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:active { transform: scale(0.97); }
+
+        .btn-submit { background: #e91e63; color: white; box-shadow: 0 4px 20px rgba(233, 30, 99, 0.25); }
+        .btn-back { background: transparent; color: rgba(255,255,255,0.35); font-size: 12px; }
+        .btn-back:hover { color: #fff; }
+
+        .members-scroll-box {
+            max-height: 340px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .member-form-card {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 16px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .member-form-card h4 {
+            font-size: 13px;
+            color: #e91e63;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .track-meta-box {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 16px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .track-display-header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .track-display-song {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+        }
+
+        .track-display-group {
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .chart-box {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .circle-display {
+            width: 140px; 
+            height: 140px; 
+            border-radius: 50%;
+            background: conic-gradient(rgba(255,255,255,0.06) 0% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .circle-display.singing-glow {
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 15px rgba(255, 255, 255, 0.15), 0 10px 30px rgba(0,0,0,0.6); }
+            100% { box-shadow: 0 0 30px var(--current-leader-color), 0 10px 30px rgba(0,0,0,0.6); }
+        }
+
+        .circle-center {
+            width: 118px; 
+            height: 118px;
+            background: #0d0d12;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 5px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.9);
+        }
+
+        .circle-center .leader-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            max-width: 95px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #fff;
+        }
+
+        .circle-center .leader-value {
+            font-size: 21px;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        .list-wrapper {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .animated-row {
+            position: absolute;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 40px 16px 16px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px 0 6px;
+            cursor: pointer;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s, box-shadow 0.2s, background 0.2s, height 0.2s, opacity 0.3s ease, filter 0.3s ease;
+            user-select: none;
+        }
+
+        .animated-row.active {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 20px var(--member-glow);
+        }
+
+        .animated-row.disabled-member {
+            opacity: 0.25;
+            filter: brightness(0.4) grayscale(50%);
+        }
+
+        .bar-filler {
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            opacity: 0.28;
+            width: 0%;
+            transition: width 0.1s linear;
+            pointer-events: none;
+        }
+
+        .left-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 5;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .avatar-frame {
+            height: calc(100% - 8px);
+            aspect-ratio: 1/1;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #181822;
+            border: 1px solid rgba(255,255,255,0.1);
+            pointer-events: auto;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        
+        .avatar-frame:active {
+            transform: scale(0.9);
+        }
+
+        .label-name {
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.3px;
+        }
+
+        .right-meta {
+            text-align: right;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .label-time {
+            font-size: 15px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .label-percent {
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+            margin-top: 1px;
+        }
+
+        /* ЕЩЁ БОЛЕЕ ОГРОМНЫЙ АБЗАЦ СПЕЦИАЛЬНО ДЛЯ TIKTOK СЪЕМКИ */
+        .tiktok-spacer-label {
+            margin-top: 110px; 
+            margin-bottom: 8px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .control-panel-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 20px;
+        }
+
+        .control-panel-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 8px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            margin-top: 0;
+            box-shadow: none;
+        }
+
+        .control-btn .c-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .control-btn .c-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.8);
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .control-btn.active {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: #fff;
+            box-shadow: 0 0 12px var(--btn-glow);
+        }
+
+        .control-btn.panel-disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .footer-dashboard {
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 15px;
+        }
+
+        .grid-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn-stop-all { background: #d32f2f; color: white; box-shadow: 0 4px 15px rgba(211, 47, 47, 0.25); }
+        .btn-reset-all { background: rgba(255,255,255,0.06); color: #ffffff; border: 1px solid rgba(255,255,255,0.08); }
+
+        .config-bar {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 16px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .config-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .config-row:last-child { margin-bottom: 0; }
+
+        .config-row span { font-size: 11px; color: rgba(255,255,255,0.5); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;}
+
+        .slider-input {
+            -webkit-appearance: none;
+            width: 55%;
+            height: 5px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .slider-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #e91e63;
+            cursor: pointer;
+        }
+
+        .btn-toggle-sort {
+            width: auto;
+            padding: 6px 14px;
+            margin: 0;
+            border-radius: 8px;
+            font-size: 11px;
+            background: rgba(0, 255, 170, 0.05);
+            color: #00ffaa;
+            border: 1px solid rgba(0, 255, 170, 0.25);
+        }
+        .btn-toggle-sort.off {
+            color: #ff5252;
+            background: rgba(255, 82, 82, 0.05);
+            border-color: rgba(255, 82, 82, 0.25);
+        }
+
+        .font-selector {
+            width: 55%;
+            padding: 6px;
+            margin: 0;
+            border-radius: 8px;
+            font-size: 12px;
+            background: #111116;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div id="screen1" class="screen active">
+        <h2>Line Distribution</h2>
+        <label for="memberCount">Number of Members</label>
+        <input type="number" id="memberCount" min="1" max="12" value="6">
+        <button class="btn-submit" onclick="buildEditorScreen()">Configure Members</button>
+    </div>
+
+    <div id="screen2" class="screen">
+        <h2>Group Profiles</h2>
+        
+        <div class="track-meta-box">
+            <div style="display: grid; grid-template-columns: 1fr 60px; gap: 12px;">
+                <div>
+                    <label>Song Title</label>
+                    <input type="text" id="songTitleInput" value="LOVE DIVE">
+                </div>
+                <div>
+                    <label>Color</label>
+                    <input type="color" id="songColorInput" value="#ffffff">
+                </div>
+            </div>
+            
+            <label>Group Name</label>
+            <input type="text" id="groupNameInput" value="IVE">
+        </div>
+
+        <div class="members-scroll-box" id="editorContainer"></div>
+        <button class="btn-submit" onclick="compileAndLaunchDistribution()">Launch Tracker</button>
+        <button class="btn-back" onclick="navigateScreen('screen1')">← Adjust Count</button>
+    </div>
+
+    <div id="screen3" class="screen">
+        
+        <div class="track-display-header">
+            <div class="track-display-song" id="trackSongNode">SONG</div>
+            <div class="track-display-group" id="trackGroupNode">GROUP</div>
+        </div>
+
+        <div class="chart-box">
+            <div class="circle-display" id="pieChart">
+                <div class="circle-center" id="circleCenterNode"></div>
+            </div>
+        </div>
+
+        <div class="list-wrapper" id="sortListWrapper"></div>
+
+        <label class="tiktok-spacer-label">Control Panel</label>
+        <div class="control-panel-box">
+            <div class="control-panel-grid" id="controlPanelGridWrapper"></div>
+        </div>
+
+        <div class="footer-dashboard">
+            <div class="grid-controls">
+                <button class="btn-reset-all" onclick="resetMetrics()">RESET</button>
+                <button class="btn-stop-all" onclick="globalFreeze()">STOP ALL</button>
+            </div>
+
+            <div class="config-bar">
+                <div class="config-row">
+                    <span>Row Height</span>
+                    <input type="range" id="heightSlider" class="slider-input" min="30" max="95" value="55" oninput="adjustRowHeights()">
+                </div>
+                <div class="config-row">
+                    <span>Typography</span>
+                    <select id="fontSelect" class="font-selector" onchange="changeGlobalFont(this.value)">
+                        <option value="'Inter', sans-serif">Inter Minimal</option>
+                        <option value="-apple-system, BlinkMacSystemFont, sans-serif">SF Pro Compact</option>
+                        <option value="'Roboto Mono', monospace">Roboto Mono</option>
+                        <option value="'Orbitron', sans-serif">Futuristic UI</option>
+                        <option value="'Montserrat', sans-serif">Bold Geometric</option>
+                        <option value="'Poppins', sans-serif">Modern Clean</option>
+                        <option value="'Oswald', sans-serif">Compact Narrow</option>
+                    </select>
+                </div>
+                <div class="config-row">
+                    <span>Sorting</span>
+                    <button id="toggleSortBtn" class="btn-toggle-sort" onclick="toggleAutosort()">Autosort: ON</button>
+                </div>
+            </div>
+
+            <button class="btn-back" onclick="navigateScreen('screen2')">Modify Current Group</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let members = [];
+    let activeMemberIds = []; 
+    let disabledMemberIds = []; 
+    let mainLoopInterval = null;
+    let totalAccumulatedTime = 0;
+    
+    let isAutosortOn = true;
+    let currentRowHeight = 55; 
+    const ROW_GAP = 10; 
+
+    function navigateScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function changeGlobalFont(fontName) {
+        document.getElementById('dynamic-font-style').innerHTML = `:root { --main-font: ${fontName}; }`;
+    }
+
+    function buildEditorScreen() {
+        const count = parseInt(document.getElementById('memberCount').value) || 1;
+        const container = document.getElementById('editorContainer');
+        container.innerHTML = '';
+
+        const nativeNames = ['Yujin', 'Wonyoung', 'Leeseo', 'Gaeul', 'Rei', 'Liz'];
+        const nativeColors = ['#e91e63', '#9c27b0', '#00bcd4', '#4caf50', '#ffeb3b', '#ff9800'];
+
+        for (let i = 0; i < count; i++) {
+            const defaultName = nativeNames[i] || `Member ${i + 1}`;
+            const defaultColor = nativeColors[i % nativeColors.length];
+
+            container.innerHTML += `
+                <div class="member-form-card" data-id="${i}">
+                    <h4>Profile #${i + 1}</h4>
+                    <label>Name</label>
+                    <input type="text" class="input-name" value="${defaultName}">
+                    
+                    <div class="row-inputs">
+                        <div class="file-input-wrapper">
+                            <span class="btn-file" id="fileLabel-${i}">Upload from Gallery</span>
+                            <input type="file" accept="image/*" onchange="processImageFile(this, ${i})">
+                        </div>
+                        <div>
+                            <input type="color" class="input-color" value="${defaultColor}">
+                        </div>
+                    </div>
+                    <input type="hidden" class="input-img-data" value="">
+                </div>
+            `;
+        }
+        navigateScreen('screen2');
+    }
+
+    function processImageFile(input, index) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const card = document.querySelector(`.member-form-card[data-id="${index}"]`);
+                card.querySelector('.input-img-data').value = e.target.result;
+                document.getElementById(`fileLabel-${index}`).innerText = "✓ Loaded";
+                document.getElementById(`fileLabel-${index}`).style.borderColor = "#00ffaa";
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function compileAndLaunchDistribution() {
+        members = [];
+        totalAccumulatedTime = 0;
+        activeMemberIds = [];
+        disabledMemberIds = [];
+        clearInterval(mainLoopInterval);
+
+        const songName = document.getElementById('songTitleInput').value || 'UNTITLED';
+        const songColor = document.getElementById('songColorInput').value || '#ffffff';
+        const groupName = document.getElementById('groupNameInput').value || '';
+
+        const songNode = document.getElementById('trackSongNode');
+        songNode.innerText = songName;
+        songNode.style.color = songColor;
+
+        document.getElementById('trackGroupNode').innerText = groupName;
+
+        const cards = document.querySelectorAll('.member-form-card');
+        cards.forEach((card, idx) => {
+            const rawImg = card.querySelector('.input-img-data').value;
+            const finalImg = rawImg || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='50' height='50'><circle cx='25' cy='25' r='25' fill='%23ffffff' opacity='0.05'/></svg>";
+
+            members.push({
+                id: idx,
+                name: card.querySelector('.input-name').value || `Member ${idx + 1}`,
+                color: card.querySelector('.input-color').value,
+                img: finalImg,
+                time: 0,
+                initialOrder: idx 
+            });
+        });
+
+        setupDOMStructure();
+        buildControlPanel(); 
+        navigateScreen('screen3');
+    }
+
+    function setupDOMStructure() {
+        const wrapper = document.getElementById('sortListWrapper');
+        wrapper.innerHTML = '';
+        
+        members.forEach((member) => {
+            wrapper.innerHTML += `
+                <div class="animated-row" id="row-${member.id}" onclick="triggerStream(${member.id})">
+                    <div class="bar-filler" id="fill-${member.id}" style="background-color: ${member.color};"></div>
+                    <div class="left-meta">
+                        <img src="${member.img}" class="avatar-frame" onclick="toggleDisableMember(event, ${member.id})">
+                        <span class="label-name">${member.name}</span>
+                    </div>
+                    <div class="right-meta">
+                        <div class="label-time" id="time-${member.id}">0.00</div>
+                        <div class="label-percent" id="percent-${member.id}">0.0%</div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        adjustRowHeights(); 
+        sortAndAnimateRows();
+        refreshVisualStates();
+    }
+
+    function buildControlPanel() {
+        const pGrid = document.getElementById('controlPanelGridWrapper');
+        pGrid.innerHTML = '';
+        members.forEach(m => {
+            pGrid.innerHTML += `
+                <button class="control-btn" id="ctrl-btn-${m.id}" onclick="triggerStream(${m.id})">
+                    <img src="${m.img}" class="c-avatar">
+                    <span class="c-name">${m.name}</span>
+                </button>
+            `;
+        });
+    }
+
+    function toggleDisableMember(event, id) {
+        event.stopPropagation(); 
+
+        const disIndex = disabledMemberIds.indexOf(id);
+        if (disIndex > -1) {
+            disabledMemberIds.splice(disIndex, 1);
+        } else {
+            disabledMemberIds.push(id);
+            const actIndex = activeMemberIds.indexOf(id);
+            if (actIndex > -1) {
+                activeMemberIds.splice(actIndex, 1);
+            }
+        }
+
+        if (activeMemberIds.length === 0) {
+            clearInterval(mainLoopInterval);
+        } else {
+            initiateEngine();
+        }
+
+        applySelectionBorders();
+        sortAndAnimateRows();
+    }
+
+    function adjustRowHeights() {
+        currentRowHeight = parseInt(document.getElementById('heightSlider').value);
+        const wrapper = document.getElementById('sortListWrapper');
+        wrapper.style.height = `${members.length * (currentRowHeight + ROW_GAP)}px`;
+
+        members.forEach(m => {
+            const row = document.getElementById(`row-${m.id}`);
+            if (row) {
+                row.style.height = `${currentRowHeight}px`;
+            }
+        });
+        sortAndAnimateRows();
+    }
+
+    function toggleAutosort() {
+        isAutosortOn = !isAutosortOn;
+        const btn = document.getElementById('toggleSortBtn');
+        if (isAutosortOn) {
+            btn.innerText = "Autosort: ON";
+            btn.classList.remove('off');
+        } else {
+            btn.innerText = "Autosort: OFF";
+            btn.classList.add('off');
+        }
+        sortAndAnimateRows();
+    }
+
+    function triggerStream(id) {
+        if (disabledMemberIds.includes(id)) return;
+
+        const index = activeMemberIds.indexOf(id);
+        if (index > -1) {
+            activeMemberIds.splice(index, 1);
+        } else {
+            activeMemberIds.push(id);
+        }
+
+        if (activeMemberIds.length > 0) {
+            initiateEngine();
+        } else {
+            clearInterval(mainLoopInterval);
+            sortAndAnimateRows(); 
+        }
+        applySelectionBorders();
+    }
+
+    function initiateEngine() {
+        clearInterval(mainLoopInterval);
+        const engineStep = 0.04;
+
+        mainLoopInterval = setInterval(() => {
+            if (activeMemberIds.length > 0) {
+                activeMemberIds.forEach(id => {
+                    const target = members.find(m => m.id === id);
+                    target.time += engineStep;
+                    totalAccumulatedTime += engineStep;
+                    document.getElementById(`time-${id}`).innerText = target.time.toFixed(2);
+                });
+                
+                sortAndAnimateRows();
+                refreshVisualStates();
+            }
+        }, engineStep * 1000);
+    }
+
+    function sortAndAnimateRows() {
+        let displayRankings = isAutosortOn 
+            ? [...members].sort((a, b) => b.time - a.time)
+            : [...members].sort((a, b) => a.initialOrder - b.initialOrder);
+
+        displayRankings.forEach((member, targetRankIndex) => {
+            const element = document.getElementById(`row-${member.id}`);
+            if (element) {
+                const topPos = targetRankIndex * (currentRowHeight + ROW_GAP);
+                element.style.transform = `translateY(${topPos}px)`;
+            }
+        });
+
+        const centerNode = document.getElementById('circleCenterNode');
+        const chartElement = document.getElementById('pieChart');
+        const realLeader = [...members].sort((a, b) => b.time - a.time)[0];
+
+        if (activeMemberIds.length > 0 && totalAccumulatedTime > 0 && realLeader.time > 0) {
+            const slice = ((realLeader.time / totalAccumulatedTime) * 100).toFixed(1);
+            centerNode.innerHTML = `
+                <span class="leader-title">${realLeader.name}</span>
+                <span class="leader-value" style="color: ${realLeader.color}">${slice}%</span>
+            `;
+            chartElement.classList.add('singing-glow');
+            chartElement.style.setProperty('--current-leader-color', realLeader.color + "66");
+        } else {
+            centerNode.innerHTML = '';
+            chartElement.classList.remove('singing-glow');
+        }
+    }
+
+    function refreshVisualStates() {
+        const peakTime = Math.max(...members.map(m => m.time), 0.01);
+
+        members.forEach(m => {
+            const individualPercent = totalAccumulatedTime > 0 ? ((m.time / totalAccumulatedTime) * 100).toFixed(1) : '0.0';
+            const horizontalBarScale = (m.time / peakTime) * 100;
+
+            const filler = document.getElementById(`fill-${m.id}`);
+            const textPercent = document.getElementById(`percent-${m.id}`);
+
+            if (filler) filler.style.width = `${horizontalBarScale}%`;
+            if (textPercent) textPercent.innerText = `${individualPercent}%`;
+        });
+
+        drawPieWheel();
+    }
+
+    function drawPieWheel() {
+        const chart = document.getElementById('pieChart');
+        if (totalAccumulatedTime === 0) {
+            chart.style.background = 'conic-gradient(rgba(255,255,255,0.06) 0% 100%)';
+            return;
+        }
+
+        let sliceProgress = 0;
+        let segmentTracks = [];
+
+        members.forEach(m => {
+            const rawSlice = (m.time / totalAccumulatedTime) * 100;
+            if (rawSlice > 0) {
+                const upperLimit = sliceProgress + rawSlice;
+                segmentTracks.push(`${m.color} ${sliceProgress}% ${upperLimit}%`);
+                sliceProgress = upperLimit;
+            }
+        });
+
+        chart.style.background = segmentTracks.length > 0 
+            ? `conic-gradient(${segmentTracks.join(', ')})`
+            : 'conic-gradient(rgba(255,255,255,0.06) 0% 100%)';
+    }
+
+    function applySelectionBorders() {
+        members.forEach(m => {
+            const row = document.getElementById(`row-${m.id}`);
+            const ctrlBtn = document.getElementById(`ctrl-btn-${m.id}`);
+            const isSinging = activeMemberIds.includes(m.id);
+            const isDisabled = disabledMemberIds.includes(m.id);
+
+            if (row) {
+                if (isDisabled) {
+                    row.classList.add('disabled-member');
+                    row.classList.remove('active');
+                } else {
+                    row.classList.remove('disabled-member');
+                    if (isSinging) {
+                        row.classList.add('active');
+                        row.style.setProperty('--member-glow', m.color + "55"); 
+                    } else {
+                        row.classList.remove('active');
+                        row.style.removeProperty('--member-glow');
+                    }
+                }
+            }
+
+            if (ctrlBtn) {
+                if (isDisabled) {
+                    ctrlBtn.classList.add('panel-disabled');
+                    ctrlBtn.classList.remove('active');
+                } else {
+                    ctrlBtn.classList.remove('panel-disabled');
+                    if (isSinging) {
+                        ctrlBtn.classList.add('active');
+                        ctrlBtn.style.setProperty('--btn-glow', m.color + "66");
+                    } else {
+                        ctrlBtn.classList.remove('active');
+                        ctrlBtn.style.removeProperty('--btn-glow');
+                    }
+                }
+            }
+        });
+    }
+
+    function globalFreeze() {
+        activeMemberIds = [];
+        clearInterval(mainLoopInterval);
+        applySelectionBorders();
+        sortAndAnimateRows();
+    }
+
+    function resetMetrics() {
+        globalFreeze();
+        totalAccumulatedTime = 0;
+        disabledMemberIds = [];
+        members.forEach(m => m.time = 0);
+        document.getElementById('circleCenterNode').innerHTML = '';
+        setupDOMStructure();
+        applySelectionBorders();
+    }
+</script>
+
+</body>
+</html>
