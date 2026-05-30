@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Line Distribution Maker Ultimate Pro</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@400;700&family=Orbitron:wght@400;700&family=Oswald:wght@400;700&family=Poppins:wght@400;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
     
@@ -16,6 +16,7 @@
             margin: 0;
             padding: 0;
             font-family: var(--main-font);
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -124,17 +125,27 @@
             cursor: pointer;
         }
 
-        input[type="color"] {
-            -webkit-appearance: none;
-            border: none;
+        /* Обертка палитры для точной работы на смартфонах */
+        .color-picker-mobile-fix {
             width: 100%;
             height: 46px;
             border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.15);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .color-picker-mobile-fix input[type="color"] {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            width: calc(100% + 10px);
+            height: calc(100% + 10px);
+            border: none;
             cursor: pointer;
             background: none;
         }
-
-        input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; }
 
         button {
             width: 100%;
@@ -286,6 +297,7 @@
             border: 1px solid rgba(255, 255, 255, 0.04);
             transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s, box-shadow 0.2s, background 0.2s, height 0.2s, opacity 0.3s ease, filter 0.3s ease;
             user-select: none;
+            touch-action: manipulation;
         }
 
         .animated-row.active {
@@ -359,9 +371,9 @@
             margin-top: 1px;
         }
 
-        /* ЕЩЁ БОЛЕЕ ОГРОМНЫЙ АБЗАЦ СПЕЦИАЛЬНО ДЛЯ TIKTOK СЪЕМКИ */
+        /* АБЗАЦ УМЕНЬШЕН ДО СБАЛАНСИРОВАННЫХ 55 ПИКСЕЛЕЙ */
         .tiktok-spacer-label {
-            margin-top: 110px; 
+            margin-top: 55px; 
             margin-bottom: 8px;
             font-size: 11px;
             color: rgba(255, 255, 255, 0.4);
@@ -398,6 +410,7 @@
             width: 100%;
             margin-top: 0;
             box-shadow: none;
+            touch-action: manipulation;
         }
 
         .control-btn .c-avatar {
@@ -529,7 +542,9 @@
                 </div>
                 <div>
                     <label>Color</label>
-                    <input type="color" id="songColorInput" value="#ffffff">
+                    <div class="color-picker-mobile-fix" id="songColorWrapper">
+                        <input type="color" id="songColorInput" value="#ffffff">
+                    </div>
                 </div>
             </div>
             
@@ -640,14 +655,24 @@
                             <span class="btn-file" id="fileLabel-${i}">Upload from Gallery</span>
                             <input type="file" accept="image/*" onchange="processImageFile(this, ${i})">
                         </div>
-                        <div>
-                            <input type="color" class="input-color" value="${defaultColor}">
+                        <div class="color-picker-mobile-fix" style="background-color: ${defaultColor};" onclick="this.querySelector('input').click();">
+                            <input type="color" class="input-color" value="${defaultColor}" onchange="this.parentElement.style.backgroundColor = this.value;">
                         </div>
                     </div>
                     <input type="hidden" class="input-img-data" value="">
                 </div>
             `;
         }
+        
+        // Мобильный фикс для палитры цвета трека/песни
+        const songPicker = document.getElementById('songColorInput');
+        const songWrapper = document.getElementById('songColorWrapper');
+        if(songPicker && songWrapper) {
+            songWrapper.style.backgroundColor = songPicker.value;
+            songWrapper.onclick = () => songPicker.click();
+            songPicker.onchange = () => songWrapper.style.backgroundColor = songPicker.value;
+        }
+
         navigateScreen('screen2');
     }
 
@@ -701,24 +726,58 @@
         navigateScreen('screen3');
     }
 
+    // Изолированная функция для привязки мультитача (одновременных тапов)
+    function bindMultiTouchEvents(element, id) {
+        let touchHandled = false;
+
+        element.addEventListener('touchstart', (e) => {
+            e.preventDefault(); 
+            triggerStream(id);
+            touchHandled = true;
+        }, { passive: false });
+
+        element.addEventListener('mousedown', (e) => {
+            if (touchHandled) {
+                touchHandled = false;
+                return;
+            }
+            triggerStream(id);
+        });
+    }
+
     function setupDOMStructure() {
         const wrapper = document.getElementById('sortListWrapper');
         wrapper.innerHTML = '';
         
         members.forEach((member) => {
-            wrapper.innerHTML += `
-                <div class="animated-row" id="row-${member.id}" onclick="triggerStream(${member.id})">
-                    <div class="bar-filler" id="fill-${member.id}" style="background-color: ${member.color};"></div>
-                    <div class="left-meta">
-                        <img src="${member.img}" class="avatar-frame" onclick="toggleDisableMember(event, ${member.id})">
-                        <span class="label-name">${member.name}</span>
-                    </div>
-                    <div class="right-meta">
-                        <div class="label-time" id="time-${member.id}">0.00</div>
-                        <div class="label-percent" id="percent-${member.id}">0.0%</div>
-                    </div>
+            const rowNode = document.createElement('div');
+            rowNode.className = 'animated-row';
+            rowNode.id = `row-${member.id}`;
+            rowNode.innerHTML = `
+                <div class="bar-filler" id="fill-${member.id}" style="background-color: ${member.color};"></div>
+                <div class="left-meta">
+                    <img src="${member.img}" class="avatar-frame" id="av-btn-${member.id}">
+                    <span class="label-name">${member.name}</span>
+                </div>
+                <div class="right-meta">
+                    <div class="label-time" id="time-${member.id}">0.00</div>
+                    <div class="label-percent" id="percent-${member.id}">0.0%</div>
                 </div>
             `;
+            wrapper.appendChild(rowNode);
+
+            // Обработка клика/тапа на аватарку (отключение мембера)
+            const avatar = rowNode.querySelector(`#av-btn-${member.id}`);
+            const avAction = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleDisableMember(member.id);
+            };
+            avatar.addEventListener('touchstart', avAction, { passive: false });
+            avatar.addEventListener('mousedown', avAction);
+
+            // Привязка мультитача к полосе
+            bindMultiTouchEvents(rowNode, member.id);
         });
         
         adjustRowHeights(); 
@@ -730,18 +789,21 @@
         const pGrid = document.getElementById('controlPanelGridWrapper');
         pGrid.innerHTML = '';
         members.forEach(m => {
-            pGrid.innerHTML += `
-                <button class="control-btn" id="ctrl-btn-${m.id}" onclick="triggerStream(${m.id})">
-                    <img src="${m.img}" class="c-avatar">
-                    <span class="c-name">${m.name}</span>
-                </button>
+            const btnNode = document.createElement('button');
+            btnNode.className = 'control-btn';
+            btnNode.id = `ctrl-btn-${m.id}`;
+            btnNode.innerHTML = `
+                <img src="${m.img}" class="c-avatar">
+                <span class="c-name">${m.name}</span>
             `;
+            pGrid.appendChild(btnNode);
+
+            // Привязка мультитача к кнопкам нижней панели управления
+            bindMultiTouchEvents(btnNode, m.id);
         });
     }
 
-    function toggleDisableMember(event, id) {
-        event.stopPropagation(); 
-
+    function toggleDisableMember(id) {
         const disIndex = disabledMemberIds.indexOf(id);
         if (disIndex > -1) {
             disabledMemberIds.splice(disIndex, 1);
